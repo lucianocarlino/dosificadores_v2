@@ -62,7 +62,7 @@ class Dosificador():
     self._setToneladasAcumuladasDb=objIntercomunicacion["TONELADAS_ACUMULADAS"]
     self._setLitrosAplicadosDb=objIntercomunicacion["LITROS_APLICADOS"]
     self._estadisticas = Estadisticas(self._setLitrosAplicadosDb,self._setToneladasAcumuladasDb)
-    self._socketCentral = Socket(self._estadisticas, self.recargarConfiguracionCamaras)
+    self._socketCentral = Socket(self._estadisticas)
     self.tiempoPulsoFinal=time.time() #agregar programa nuevo dosificadores
     self._porcentajeLLenado=0
     self._calcular = False
@@ -172,57 +172,8 @@ class Dosificador():
               
               if self._socketCentral._connected == False:
                 self._socketCentral.reconectarSocket()
-              info = { 'dosificadorId': self._dosificador_id,
-              'alias':self._dosificador_alias,
-              'litrosPorTonelada': self._estadisticas.litrosPortonelada(),
-              'mililitrosManual':self._estadisticas.GetmililitrosMinutoManual(),
-              'toneladasPorHora': self._estadisticas.GetToneladasHora(),
-              'toneladasAcumuladas': self._estadisticas.GetToneladasAcumuladas(),
-              'estado': RaspberryGPIO.obtenerValorCalibrado(),
-              'imagenesPorSegundo': SensorValle.getTiempoCiclo(),
-              'litrosAplicados': self._estadisticas.GetLittrosAplicados() ,
-              'errores':self._mensajeError ,
-              'kgvalle':self._estadisticas.GetKgValle(),
-              'llenadoReal':self._bombaVariador.getPorcentajeLlenadoReal(),
-              'setLLenado':self._enviarSetLllenado ,
-              'velocidadBomba':self._bombaVariador.GetVelocidadVariador()
-            } 
-              data_calibration = {
-                'dosificadorId': self._dosificador_id,
-                'camaras': [
-                  {
-                    'id': self._camaraUno.getId(),
-                    'nombre': self._camaraUno.getAlias(),
-                    'imagen_rgb': self._camaraUno._imgBase64,
-                    'imagen_bn': self._camaraUno._imgMatriz64,
-                    'inicio_x': self._camaraUno._puntoUnoX,
-                    'inicio_y': self._camaraUno._puntoUnoY,
-                    'fin_x': self._camaraUno._puntoDosX,
-                    'fin_y': self._camaraUno._puntoDosY,
-                    'fm_1': self._camaraUno._ajusteFuncionMatricialUno,
-                    'fm_2': self._camaraUno._ajusteFuncionMatricialDos,
-                    'fm_3': self._camaraUno._verdeBajoscolor
-                  },
-                  {
-                    'id': self._camaraDos.getId(),
-                    'alias': self._camaraDos.getAlias(),
-                    'imagen_rgb': self._camaraDos._imgBase64,
-                    'imagen_bn': self._camaraDos._imgMatriz64,
-                    'inicio_x': self._camaraDos._puntoUnoX,
-                    'inicio_y': self._camaraDos._puntoUnoY,
-                    'fin_x': self._camaraDos._puntoDosX,
-                    'fin_y': self._camaraDos._puntoDosY,
-                    'fm_1': self._camaraDos._ajusteFuncionMatricialUno,
-                    'fm_2': self._camaraDos._ajusteFuncionMatricialDos,
-                    'fm_3': self._camaraDos._verdeBajoscolor
-                  }
-                ]
-              }
-              if (Configuracion.getCalibracion()):
-                print(">>> DOSIFICADOR EN CALIBRACION <<<")
-                self._socketCentral.emitCalibracionStatus(data_calibration)
-              else:
-                self._socketCentral.emitReportStatus(info)
+              info = { 'dosificadorId': self._dosificador_id,'alias':self._dosificador_alias,'litrosPorTonelada': self._estadisticas.litrosPortonelada(),'mililitrosManual':self._estadisticas.GetmililitrosMinutoManual(),'toneladasPorHora': self._estadisticas.GetToneladasHora(),'toneladasAcumuladas': self._estadisticas.GetToneladasAcumuladas(), 'estado': RaspberryGPIO.obtenerValorCalibrado(),'imagenesPorSegundo': SensorValle.getTiempoCiclo(), 'litrosAplicados': self._estadisticas.GetLittrosAplicados() ,'errores':self._mensajeError ,'kgvalle':self._estadisticas.GetKgValle(),'llenadoReal':self._bombaVariador.getPorcentajeLlenadoReal(),'setLLenado':self._enviarSetLllenado ,'velocidadBomba':self._bombaVariador.GetVelocidadVariador()}
+              self._socketCentral.emitReportStatus(info)
               self._bombaVariador.GetVelocidadVariador()
               self.tiempoPulsoFinal = time.time() # agregar programa nuevo dosificadores
               self.actualizarVelocidadMesas()
@@ -234,9 +185,6 @@ class Dosificador():
           if ((time.time() - self.tiempoPulsoFinal) > 5 ): #agregar programa nuevo dosificadres
             self._bombaVariador.pararVariador()#agregar programa nuevo dosificadres
             self.tiempoPulsoFinal = time.time()#agregar programa nuevo dosificadres
-      
-      except Exception as identifier:
-         print("Error en el sistema",identifier)
       
       except CintaParadaException:
         self._mensajeError = 'MSG_001_CINTA_PARADA'
@@ -261,46 +209,14 @@ class Dosificador():
                  self._tiempoUltimoInsert = time.time()
 
   def enviarDatosCentral(self):
-    info = { 'dosificadorId': self._dosificador_id,
-      'alias':self._dosificador_alias,
-      'mililitrosManual':0,
-      'litrosPorTonelada':0,
-      'toneladasPorHora': 0,
-      'toneladasAcumuladas': self._toneladasAcumuladas,
-      'estado': "", 
-      'imagenesPorSegundo': 0,
-      'litrosAplicados': self._litrosAplicados,
-      'mensaje': self._mensajeError,
-      'kgvalle': 0,
-      'llenadoReal': 0,
-      'setLLenado': 0,
-      'velocidadBomba': 0,
-      'errores': self._mensajeError
-    }
     if self._socketCentral._connected == False:
             self._socketCentral.reconectarSocket()
-            return
     self._setLLenadoBaseDeDatos= int(Configuracion.getValor("porcentaje_llenado"))
     if(time.time() - self._tiempoUltimoInsertCentral >2 ):
-      info = { 'dosificadorId': self._dosificador_id,
-      'alias':self._dosificador_alias,
-      'mililitrosManual':self._estadisticas.GetmililitrosMinutoManual(),
-      'litrosPorTonelada':self._estadisticas.litrosPortonelada(),
-      'toneladasPorHora': 0,
-      'toneladasAcumuladas': self._toneladasAcumuladas,
-      'estado': RaspberryGPIO.obtenerValorCalibrado(),
-      'imagenesPorSegundo': 0,
-      'litrosAplicados': self._litrosAplicados,
-      'mensaje': self._mensajeError,
-      'kgvalle': 0,
-      'llenadoReal': 0,
-      'setLLenado': self._setLLenadoBaseDeDatos,
-      'velocidadBomba': self._bombaVariador.GetVelocidadVariador(),
-      'errores': self._mensajeError
-    }
-    self._socketCentral.emitReportStatus(info)
-    self._tiempoUltimoInsertCentral = time.time()
-
+      info = { 'dosificadorId': self._dosificador_id,'alias':self._dosificador_alias,'mililitrosManual':self._estadisticas.GetmililitrosMinutoManual(),'litrosPorTonelada':self._estadisticas.litrosPortonelada(),'toneladasPorHora': 0,'toneladasAcumuladas': self._toneladasAcumuladas , 'estado': RaspberryGPIO.obtenerValorCalibrado(),'imagenesPorSegundo': 0, 'litrosAplicados': self._litrosAplicados ,'mensaje': self._mensajeError,'kgvalle':0 ,'llenadoReal':0 ,'setLLenado':self._setLLenadoBaseDeDatos ,'velocidadBomba':self._bombaVariador.GetVelocidadVariador(),'errores':self._mensajeError}
+      self._socketCentral.emitReportStatus(info)
+      self._tiempoUltimoInsertCentral=time.time()
+    
   def recargarConfiguracionCamaras(self):
     if((int(Configuracion.getValor("cantidad_camaras"))) == 1):
       self._camaraUno.loadConfiguracionCamara("camara_uno")

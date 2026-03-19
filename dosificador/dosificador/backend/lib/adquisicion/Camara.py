@@ -1,7 +1,7 @@
 import cv2
 import numpy as np
 from dosificador.shared.Configuracion import Configuracion
-import base64
+import os
 class Camara():
                       #,nombreCamara                                       #"+camara_uno+"
   def __init__(self,numeroCamara,nombreCamara):
@@ -13,8 +13,11 @@ class Camara():
     self._colorRegioninteresCamara = 0,0,255
     self._espesorLinearegionInterescamara = 1
     self.loadConfiguracionCamara(nombreCamara)
-    self._imgBase64 = ""
-    self._imgMatriz64 = ""
+    if os.path.isdir("/home/pi/Development/dosificador/Imagenes"):
+      self._pasadasImagenes=0
+    else:
+      self._createFolderImage=os.mkdir("/home/pi/Development/dosificador/Imagenes")
+    self._guardarImagen=False
     try:
       self._camara.read()
     except Exception as identifier:
@@ -38,8 +41,6 @@ class Camara():
     self._puntoUnoY = int(Configuracion.getValor("camara."+self._nombreCamara+".punto_uno_y"))
     self._puntoDosX = int(Configuracion.getValor("camara."+self._nombreCamara+".punto_dos_x"))
     self._puntoDosY = int(Configuracion.getValor("camara."+self._nombreCamara+".punto_dos_y"))
-    self._ajusteFuncionMatricialUno = int(Configuracion.getValor("camara."+self._nombreCamara+".ajuste_uno_funcion_matricial"))
-    self._ajusteFuncionMatricialDos = float(Configuracion.getValor("camara."+self._nombreCamara+".ajuste_dos_funcion_matricial"))
     self._anchoRegioninteresCamara = self._puntoUnoX ,self._puntoUnoY
     self._altoRegioninteresCamara = self._puntoDosX , self._puntoDosY
     self._verdeBajoscolor = int(Configuracion.getValor("camara."+self._nombreCamara+".verdes_bajos_color"))
@@ -52,11 +53,9 @@ class Camara():
        #self._imagenTomada =cv2.imread('/home/pi/limon2.jpg',1)
        self._rectanguloAreainteres = cv2.rectangle(self._imagenTomada , self._anchoRegioninteresCamara , self._altoRegioninteresCamara , self._colorRegioninteresCamara , self._espesorLinearegionInterescamara)  
        self._cropped = self._imagenTomada[self._puntoUnoY:self._puntoDosY, self._puntoUnoX:self._puntoDosX]
-       _, buffer = cv2.imencode('.jpg', self._rectanguloAreainteres)
-       self._imgBase64 = base64.b64encode(buffer).decode('utf-8')
-       #cv2.imshow(self._nombreCamara,  self._imagenTomada)
-       #if cv2.waitKey(1) & 0xFF == ord('q'):
-       #      cv2.destroyAllWindows()  
+      #  cv2.imshow(self._nombreCamara,  self._imagenTomada)
+      #  if cv2.waitKey(1) & 0xFF == ord('q'):
+      #       cv2.destroyAllWindows()  
     except Exception as identifier:
        print("No se pudo sacar foto")
        self._camara.read()
@@ -65,17 +64,17 @@ class Camara():
   def convertirMatrizNueva(self):
     try:
       self._imagenPixelesEnBlue,self._imagenPixelesEnGreen,self._imagenPixelesEnRed = cv2.split(self._cropped)
-      self._imagenTransformadaParaCalculo = (self._imagenPixelesEnGreen-self._ajusteFuncionMatricialUno)*self._ajusteFuncionMatricialDos-(self._imagenPixelesEnBlue)
+      ajusteFuncionMatricialUno = int(Configuracion.getValor("camara."+self._nombreCamara+".ajuste_uno_funcion_matricial"))
+      ajusteFuncionMatricialDos = float(Configuracion.getValor("camara."+self._nombreCamara+".ajuste_dos_funcion_matricial"))
+      self._imagenTransformadaParaCalculo = (self._imagenPixelesEnGreen-ajusteFuncionMatricialUno)*ajusteFuncionMatricialDos-(self._imagenPixelesEnBlue)
       self._nuevaMatriz = cv2.merge((self._imagenTransformadaParaCalculo,self._imagenTransformadaParaCalculo,self._imagenTransformadaParaCalculo))
       self._verde_bajos = np.array([0,0,0], dtype=np.uint8)
       self._verde_altos = np.array([self._verdeBajoscolor,255,255], dtype=np.uint8)
-      self._mascara = cv2.inRange(self._nuevaMatriz, self._verde_bajos, self._verde_altos)
-      _, buffer = cv2.imencode('.jpg', self._mascara)
-      self._imgMatriz64 = base64.b64encode(buffer).decode('utf-8')
+      self._mascara = cv2.inRange(self._nuevaMatriz, self._verde_bajos,self._verde_altos ) 
     
-      #cv2.imshow(self._nombreCamara+"camara2",self._mascara)
-      #if cv2.waitKey(1) & 0xFF == ord('q'):
-       #           cv2.destroyAllWindows() 
+     # cv2.imshow(self._nombreCamara+"camara2",self._mascara)
+     # if cv2.waitKey(1) & 0xFF == ord('q'):
+     #             cv2.destroyAllWindows() 
     except Exception as identifier:
       print("No se pudo generar matriz nueva")
      
@@ -91,6 +90,9 @@ class Camara():
      # print('----PIXELES BLANCOS',self._pixelesBlancos)
      # print('------PIXELES TOTALES-----',self._mascara.size)
       self._kilogramoPorvalle= (self._pixelesBlancos * self._variableCalculopesoPorkg )
+      if self._kilogramoPorvalle > 0.050 and self._guardarImagen == True :
+        self._pasadasImagenes =self._pasadasImagenes +1
+        cv2.imwrite("/home/pi/Development/dosificador/Imagenes/"+str(self._pasadasImagenes)+'.png',self._mascara)
       return self._kilogramoPorvalle
     except Exception as identifier:
       print("No se pudo calcular pixeles por kg")

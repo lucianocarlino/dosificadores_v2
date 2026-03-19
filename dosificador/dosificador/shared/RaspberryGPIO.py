@@ -1,7 +1,5 @@
 import RPi.GPIO as GPIO
 import time
-import random
-
 class RaspberryGPIO():
 
   def __init__(self):
@@ -30,7 +28,6 @@ class RaspberryGPIO():
   @staticmethod 
   def obtenerValorSendorOptico():
     return RaspberryGPIO.parsearBoolean(GPIO.input(24))
-    # return randmom.randint(0, 1)
 
   @staticmethod 
   def obtenerValorCalibrado():

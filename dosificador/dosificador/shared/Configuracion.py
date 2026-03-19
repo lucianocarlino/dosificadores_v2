@@ -7,7 +7,6 @@ class Configuracion():
     Configuracion._ultimoRoundTripBaseDatos = time.time()
     Configuracion._ultimoRoundTripBaseDatosSet = time.time()
     Configuracion.loadConfiguracionFromDatabase(True)
-    Configuracion._calibracion = False
     # logica de obtencion de la base de datos
     print('[Configuracion] >>> [Iniciada Correctamente]')
 
@@ -40,11 +39,3 @@ class Configuracion():
       cnx.commit ()
       cursor.close()
       cnx.close()
-
-  @staticmethod
-  def getCalibracion():
-    return Configuracion._calibracion
-
-  @staticmethod
-  def setCalibracion(calibracion):
-    Configuracion._calibracion = calibracion
