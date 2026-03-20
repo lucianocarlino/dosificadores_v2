@@ -7,6 +7,7 @@
 
 import sys
 import time
+
 try:
     import Tkinter as tk
 except ImportError:
@@ -14,25 +15,30 @@ except ImportError:
 
 try:
     import ttk
+
     py3 = False
 except ImportError:
     import tkinter.ttk as ttk
+
     py3 = True
 
 from dosificador.frontend.user_interface.helpers.Autenticacion import Autenticacion
 
-def init(top, gui,windowParaMostrarDespuesLoguin, *args, **kwargs):
+
+def init(top, gui, windowParaMostrarDespuesLoguin, *args, **kwargs):
     global w, top_level, root, ventanaReferencia
     w = gui
     ventanaReferencia = windowParaMostrarDespuesLoguin
     top_level = top
     root = top
 
+
 def destroy_window():
     # Function which closes the window.
     global top_level
     top_level.destroy()
     top_level = None
+
 
 def btnverificarLoging():
     entrada = w.Entry.get()
@@ -42,7 +48,3 @@ def btnverificarLoging():
         ventanaReferencia.vp_start_gui()
     else:
         w.TLabel.configure(text='''intente nuevamente''')
-
-
-
-

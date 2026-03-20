@@ -15,38 +15,46 @@ except ImportError:
 
 try:
     import ttk
+
     py3 = False
 except ImportError:
     import tkinter.ttk as ttk
+
     py3 = True
 
 from dosificador.frontend.user_interface.frmPrincipal import frmPrincipal_support
+
 
 def vp_start_gui():
     '''Starting point when module is the main routine.'''
     global val, w, root
     root = tk.Tk()
-    top = frmPrincipal (root)
+    top = frmPrincipal(root)
     frmPrincipal_support.init(root, top)
     Updater(top)
     root.mainloop()
 
+
 w = None
+
+
 def create_frmPrincipal(rt, *args, **kwargs):
     '''Starting point when module is imported by another module.
        Correct form of call: 'create_frmPrincipal(root, *args, **kwargs)' .'''
     global w, w_win, root
-    #rt = root
+    # rt = root
     root = rt
-    w = tk.Toplevel (root)
-    top = frmPrincipal (w)
+    w = tk.Toplevel(root)
+    top = frmPrincipal(w)
     frmPrincipal_support.init(w, top, *args, **kwargs)
     return (w, top)
+
 
 def destroy_frmPrincipal():
     global w
     w.destroy()
     w = None
+
 
 class frmPrincipal:
     def __init__(self, top=None):
@@ -54,17 +62,17 @@ class frmPrincipal:
            top is the toplevel containing window.'''
         _bgcolor = '#d9d9d9'  # X11 color: 'gray85'
         _fgcolor = '#000000'  # X11 color: 'black'
-        _compcolor = '#d9d9d9' # X11 color: 'gray85'
-        _ana1color = '#d9d9d9' # X11 color: 'gray85'
-        _ana2color = '#ececec' # Closest X11 color: 'gray92'
+        _compcolor = '#d9d9d9'  # X11 color: 'gray85'
+        _ana1color = '#d9d9d9'  # X11 color: 'gray85'
+        _ana2color = '#ececec'  # Closest X11 color: 'gray92'
         self.style = ttk.Style()
         if sys.platform == "win32":
             self.style.theme_use('winnative')
-        self.style.configure('.',background=_bgcolor)
-        self.style.configure('.',foreground=_fgcolor)
-        self.style.configure('.',font="TkDefaultFont")
-        self.style.map('.',background=
-            [('selected', _compcolor), ('active',_ana2color)])
+        self.style.configure('.', background=_bgcolor)
+        self.style.configure('.', foreground=_fgcolor)
+        self.style.configure('.', font="TkDefaultFont")
+        self.style.map('.', background=
+        [('selected', _compcolor), ('active', _ana2color)])
 
         top.geometry("700x624+340+79")
         top.minsize(120, 1)
@@ -76,64 +84,64 @@ class frmPrincipal:
         top.configure(highlightbackground="#d9d9d9")
         top.configure(highlightcolor="black")
 
-        self.menubar = tk.Menu(top,font="TkMenuFont",bg=_bgcolor,fg=_fgcolor)
-        top.configure(menu = self.menubar)
-        
-        self.sub_menu = tk.Menu(top,tearoff=0)
+        self.menubar = tk.Menu(top, font="TkMenuFont", bg=_bgcolor, fg=_fgcolor)
+        top.configure(menu=self.menubar)
+
+        self.sub_menu = tk.Menu(top, tearoff=0)
         self.menubar.add_cascade(menu=self.sub_menu,
-                activebackground="#ececec",
-                activeforeground="#000000",
-                background="#d9d9d9",
-                compound="left",
-                font="TkMenuFont",
-                foreground="#000000",
-                label="Configuracion")
+                                 activebackground="#ececec",
+                                 activeforeground="#000000",
+                                 background="#d9d9d9",
+                                 compound="left",
+                                 font="TkMenuFont",
+                                 foreground="#000000",
+                                 label="Configuracion")
         self.sub_menu.add_command(
-                activebackground="#ececec",
-                activeforeground="#000000",
-                background="#d9d9d9",
-                font="TkMenuFont",
-                foreground="#000000",
-                label="Parametros",
-                command=frmPrincipal_support.menuConfiguracionAction )
-        self.sub_menu1 = tk.Menu(top,tearoff=0)
+            activebackground="#ececec",
+            activeforeground="#000000",
+            background="#d9d9d9",
+            font="TkMenuFont",
+            foreground="#000000",
+            label="Parametros",
+            command=frmPrincipal_support.menuConfiguracionAction)
+        self.sub_menu1 = tk.Menu(top, tearoff=0)
         self.sub_menu.add_cascade(menu=self.sub_menu1,
-                activebackground="#ececec",
-                activeforeground="#000000",
-                background="#d9d9d9",
-                font="TkMenuFont",
-                foreground="#000000",
-                label="Camaras")
+                                  activebackground="#ececec",
+                                  activeforeground="#000000",
+                                  background="#d9d9d9",
+                                  font="TkMenuFont",
+                                  foreground="#000000",
+                                  label="Camaras")
         self.sub_menu1.add_command(
-                activebackground="#ececec",
-                activeforeground="#000000",
-                background="#d9d9d9",
-                font="TkMenuFont",
-                foreground="#000000",
-                label="Camara Uno")
+            activebackground="#ececec",
+            activeforeground="#000000",
+            background="#d9d9d9",
+            font="TkMenuFont",
+            foreground="#000000",
+            label="Camara Uno")
         self.sub_menu1.add_command(
-                activebackground="#ececec",
-                activeforeground="#000000",
-                background="#d9d9d9",
-                font="TkMenuFont",
-                foreground="#000000",
-                label="Camara Dos")
+            activebackground="#ececec",
+            activeforeground="#000000",
+            background="#d9d9d9",
+            font="TkMenuFont",
+            foreground="#000000",
+            label="Camara Dos")
         self.sub_menu1.add_command(
-                activebackground="#ececec",
-                activeforeground="#000000",
-                background="#d9d9d9",
-                foreground="#000000",
-                label="Camara Tres")
+            activebackground="#ececec",
+            activeforeground="#000000",
+            background="#d9d9d9",
+            foreground="#000000",
+            label="Camara Tres")
         self.sub_menu1.add_command(
-                activebackground="#ececec",
-                activeforeground="#000000",
-                background="#d9d9d9",
-                foreground="#000000",
-                label="Camara Cuatro")
+            activebackground="#ececec",
+            activeforeground="#000000",
+            background="#d9d9d9",
+            foreground="#000000",
+            label="Camara Cuatro")
 
         self.TFrame1 = ttk.Frame(top)
         self.TFrame1.place(relx=0.017, rely=0.014, relheight=0.796
-                , relwidth=0.975)
+                           , relwidth=0.975)
         self.TFrame1.configure(relief='groove')
         self.TFrame1.configure(borderwidth="2")
         self.TFrame1.configure(relief="groove")
@@ -154,7 +162,7 @@ class frmPrincipal:
 
         self.lblLitrosAplicados = ttk.Label(self.TFrame1)
         self.lblLitrosAplicados.place(relx=0.718, rely=0.016, height=53
-                , width=147)
+                                      , width=147)
         self.lblLitrosAplicados.configure(background="#c0c0c0")
         self.lblLitrosAplicados.configure(foreground="#585cf5")
         self.lblLitrosAplicados.configure(font="-family {Segoe UI} -size 22 -weight bold")
@@ -178,7 +186,7 @@ class frmPrincipal:
 
         self.lblToneladasAcumuladas = ttk.Label(self.TFrame1)
         self.lblToneladasAcumuladas.place(relx=0.718, rely=0.169, height=53
-                , width=147)
+                                          , width=147)
         self.lblToneladasAcumuladas.configure(background="#c0c0c0")
         self.lblToneladasAcumuladas.configure(foreground="#585cf5")
         self.lblToneladasAcumuladas.configure(font="-family {Segoe UI} -size 22 -weight bold")
@@ -225,7 +233,7 @@ class frmPrincipal:
 
         self.lblLitrosPorTonelada = ttk.Label(self.TFrame1)
         self.lblLitrosPorTonelada.place(relx=0.718, rely=0.416, height=27
-                , width=147)
+                                        , width=147)
         self.lblLitrosPorTonelada.configure(background="#c0c0c0")
         self.lblLitrosPorTonelada.configure(foreground="#000000")
         self.lblLitrosPorTonelada.configure(font="-family {Segoe UI} -size 15 -weight bold")
@@ -249,7 +257,7 @@ class frmPrincipal:
 
         self.lblToneladasHoras = ttk.Label(self.TFrame1)
         self.lblToneladasHoras.place(relx=0.718, rely=0.503, height=27
-                , width=147)
+                                     , width=147)
         self.lblToneladasHoras.configure(background="#c0c0c0")
         self.lblToneladasHoras.configure(foreground="#000000")
         self.lblToneladasHoras.configure(font="-family {Segoe UI} -size 15 -weight bold")
@@ -270,7 +278,7 @@ class frmPrincipal:
 
         self.lblTiempoLlenadoJeringa = ttk.Label(self.TFrame1)
         self.lblTiempoLlenadoJeringa.place(relx=0.718, rely=0.59, height=27
-                , width=147)
+                                           , width=147)
         self.lblTiempoLlenadoJeringa.configure(background="#c0c0c0")
         self.lblTiempoLlenadoJeringa.configure(foreground="#000000")
         self.lblTiempoLlenadoJeringa.configure(font="-family {Segoe UI} -size 15 -weight bold")
@@ -294,7 +302,7 @@ class frmPrincipal:
 
         self.lblVelocidadVariador = ttk.Label(self.TFrame1)
         self.lblVelocidadVariador.place(relx=0.718, rely=0.678, height=27
-                , width=147)
+                                        , width=147)
         self.lblVelocidadVariador.configure(background="#c0c0c0")
         self.lblVelocidadVariador.configure(foreground="#000000")
         self.lblVelocidadVariador.configure(font="-family {Segoe UI} -size 15 -weight bold")
@@ -337,7 +345,7 @@ class frmPrincipal:
 
         self.lblMililitrosPorMinuto = ttk.Label(self.TFrame1)
         self.lblMililitrosPorMinuto.place(relx=0.718, rely=0.861, height=28
-                , width=147)
+                                          , width=147)
         self.lblMililitrosPorMinuto.configure(background="#c0c0c0")
         self.lblMililitrosPorMinuto.configure(foreground="#000000")
         self.lblMililitrosPorMinuto.configure(font="-family {Segoe UI} -size 15 -weight bold")
@@ -349,7 +357,7 @@ class frmPrincipal:
 
         self.lblImagenesPorSegundo = ttk.Label(self.TFrame1)
         self.lblImagenesPorSegundo.place(relx=0.718, rely=0.771, height=28
-                , width=147)
+                                         , width=147)
         self.lblImagenesPorSegundo.configure(background="#c0c0c0")
         self.lblImagenesPorSegundo.configure(foreground="#000000")
         self.lblImagenesPorSegundo.configure(font="-family {Segoe UI} -size 15 -weight bold")
@@ -361,7 +369,7 @@ class frmPrincipal:
 
         self.TFrame2 = ttk.Frame(top)
         self.TFrame2.place(relx=0.017, rely=0.923, relheight=0.061
-                , relwidth=0.975)
+                           , relwidth=0.975)
         self.TFrame2.configure(relief='groove')
         self.TFrame2.configure(borderwidth="2")
         self.TFrame2.configure(relief="groove")
@@ -378,7 +386,7 @@ class frmPrincipal:
 
         self.lblUltimaLecturaBaseDatos = ttk.Label(self.TFrame2)
         self.lblUltimaLecturaBaseDatos.place(relx=0.769, rely=0.211, height=27
-                , width=127)
+                                             , width=127)
         self.lblUltimaLecturaBaseDatos.configure(background="#d9d9d9")
         self.lblUltimaLecturaBaseDatos.configure(foreground="#585cf5")
         self.lblUltimaLecturaBaseDatos.configure(font="-family {Segoe UI} -size 10")
@@ -403,7 +411,7 @@ class frmPrincipal:
 
         self.lblEstadoDosificador = ttk.Label(self.TFrame2)
         self.lblEstadoDosificador.place(relx=0.256, rely=0.211, height=28
-                , width=100)
+                                        , width=100)
         self.lblEstadoDosificador.configure(background="#d9d9d9")
         self.lblEstadoDosificador.configure(foreground="#585cf5")
         self.lblEstadoDosificador.configure(font="-family {Segoe UI} -size 10 -weight bold")
@@ -415,7 +423,7 @@ class frmPrincipal:
 
         self.btnDetenerDosificador = tk.Button(top)
         self.btnDetenerDosificador.place(relx=0.683, rely=0.843, height=44
-                , width=177)
+                                         , width=177)
         self.btnDetenerDosificador.configure(activebackground="#e61e64")
         self.btnDetenerDosificador.configure(activeforeground="white")
         self.btnDetenerDosificador.configure(activeforeground="#ffffff")
@@ -445,10 +453,6 @@ class frmPrincipal:
         self.btnResetvaloresLitrosyToneladas.configure(text='''Reset''')
         self.btnResetvaloresLitrosyToneladas.vecesPrecionadoBoton = 0
 
+
 if __name__ == '__main__':
     vp_start_gui()
-
-
-
-
-

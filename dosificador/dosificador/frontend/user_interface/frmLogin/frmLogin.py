@@ -14,37 +14,45 @@ except ImportError:
 
 try:
     import ttk
+
     py3 = False
 except ImportError:
     import tkinter.ttk as ttk
+
     py3 = True
 
 from dosificador.frontend.user_interface.frmLogin import frmLogin_support
+
 
 def vp_start_gui(windowParaMostrarDespuesLoguin):
     '''Starting point when module is the main routine.'''
     global val, w, root
     root = tk.Tk()
-    top = Toplevel (root)
+    top = Toplevel(root)
     frmLogin_support.init(root, top, windowParaMostrarDespuesLoguin)
     root.mainloop()
 
+
 w = None
+
+
 def create_Toplevel(rt, *args, **kwargs):
     '''Starting point when module is imported by another module.
        Correct form of call: 'create_Toplevel(root, *args, **kwargs)' .'''
     global w, w_win, root
-    #rt = root
+    # rt = root
     root = rt
-    w = tk.Toplevel (root)
-    top = Toplevel (w)
+    w = tk.Toplevel(root)
+    top = Toplevel(w)
     frmLogin_support.init(w, top, *args, **kwargs)
     return (w, top)
+
 
 def destroy_Toplevel():
     global w
     w.destroy()
     w = None
+
 
 class Toplevel:
     def __init__(self, top=None):
@@ -52,9 +60,9 @@ class Toplevel:
            top is the toplevel containing window.'''
         _bgcolor = '#d9d9d9'  # X11 color: 'gray85'
         _fgcolor = '#000000'  # X11 color: 'black'
-        _compcolor = '#d9d9d9' # X11 color: 'gray85'
-        _ana1color = '#d9d9d9' # X11 color: 'gray85'
-        _ana2color = '#ececec' # Closest X11 color: 'gray92'
+        _compcolor = '#d9d9d9'  # X11 color: 'gray85'
+        _ana1color = '#d9d9d9'  # X11 color: 'gray85'
+        _ana2color = '#ececec'  # Closest X11 color: 'gray92'
         font10 = "-family {SOLIDWORKS GDT} -size 11 -weight bold"
         font11 = "-family {Segoe UI} -size 10 -weight bold"
         font12 = "-family {Courier New} -size 11 -weight bold"
@@ -76,7 +84,7 @@ class Toplevel:
         self.TLabel.configure(text='''Password''')
 
         self.Entry = tk.Entry(top)
-        self.Entry.place(relx=0.287, rely=0.359,height=20, relwidth=0.48)
+        self.Entry.place(relx=0.287, rely=0.359, height=20, relwidth=0.48)
         self.Entry.configure(background="white")
         self.Entry.configure(cursor="watch")
         self.Entry.configure(disabledforeground="#a3a3a3")
@@ -84,8 +92,6 @@ class Toplevel:
         self.Entry.configure(foreground="#000000")
         self.Entry.configure(insertbackground="black")
         self.Entry.configure(show="*")
-        
-        
 
         self.btnLogin = tk.Button(top)
         self.btnLogin.place(relx=0.358, rely=0.558, height=34, width=87)
@@ -99,12 +105,8 @@ class Toplevel:
         self.btnLogin.configure(highlightcolor="black")
         self.btnLogin.configure(pady="0")
         self.btnLogin.configure(text='''Login''')
-        self.btnLogin.configure(command= frmLogin_support.btnverificarLoging)
+        self.btnLogin.configure(command=frmLogin_support.btnverificarLoging)
+
 
 if __name__ == '__main__':
     vp_start_gui()
-
-
-
-
-
